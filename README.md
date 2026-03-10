@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LLM Comparison Engine
+
+A full-stack evaluation platform for testing and comparing LLM outputs against expected results. Build test suites, run evaluations against **Google Gemini 2.5 Pro**, score responses using multiple strategies, and compare results across versions — all from a unified dashboard.
+
+---
+
+## Features
+
+- **Test Suite Management** — Create, edit, and delete evaluation suites with configurable system prompts, scoring methods, and concurrency limits.
+- **Prompt CRUD + CSV Import** — Add prompts individually or bulk-import via CSV (`prompt`, `expected` columns).
+- **Evaluation Runs** — Fire-and-forget background pipeline with concurrency control and exponential-backoff retries.
+- **4 Scoring Methods** — Exact match, keyword/contains (with stemming), regex, and LLM-as-judge.
+- **Real-time Polling** — Dashboard polls every 2 seconds while a run is in progress.
+- **Version Comparison** — Tag runs with version labels and compare results side-by-side with diff view.
+- **Export** — Download results as CSV or JSON.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
+| Language | TypeScript 5 |
+| UI | React 19, Tailwind CSS 4, Radix UI primitives |
+| Icons | Lucide React |
+| Database | SQLite ( Prisma ORM) |
+| LLM Provider | Google Gemini 2.5 Pro (`@google/generative-ai`) |
+| CSV Parsing | PapaParse |
+| Diff View | `diff` library |
+| Linting | ESLint 9 + eslint-config-next |
+
+---
+
+
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- **Node.js** ≥ 18
+- **npm** (or yarn / pnpm)
+- A **Google Gemini API key** — get one at [Google AI Studio](https://aistudio.google.com/apikey)
+
+### 1. Clone the repository
+
+```bash
+git clone <your-repo-url>
+cd llm_comparision_engine
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+```env
+DATABASE_URL="file:./dev.db"
+GEMINI_API_KEY="your-gemini-api-key-here"
+```
+
+Replace `your-gemini-api-key-here` with your actual Gemini API key.
+
+### 4. Set up the database
+
+```bash
+npx prisma generate
+npx prisma db push
+```
+
+### 5. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 6. Build for production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scoring Methods
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Method | Description | Pass Threshold |
+|--------|-------------|----------------|
+| `exact` | Whitespace-normalized, case-insensitive exact match | 100% |
+| `contains` | Keyword matching with stemming and partial-word matching | 70% (explicit list) / 50% (auto-extracted) |
+| `regex` | Regex pattern match against output | 100% |
+| `llm-judge` | Uses Gemini to score output 0–100 with reasoning | 70% |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## CSV Format for Prompt Import
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Upload a CSV file with the following columns:
+
+```csv
+prompt,expected
+"Summarize photosynthesis","plants, sunlight, energy, carbon dioxide"
+"What is 2+2?","4"
+```
+
+---
+
+## License
+
+This project is for evaluation and educational purposes.
