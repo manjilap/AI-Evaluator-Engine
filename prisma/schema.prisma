@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Suite {
+  id             String   @id @default(cuid())
+  name           String
+  systemPrompt   String?
+  scoringMethod  String   @default("rule")
+  maxConcurrent  Int      @default(3)
+  createdAt      DateTime @default(now())
+
+  prompts Prompt[]
+  runs    Run[]
+}
+
+model Prompt {
+  id       String  @id @default(cuid())
+  suiteId  String
+  prompt   String
+  expected String?
+  order    Int     @default(0)
+
+  suite   Suite    @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  results Result[]
+}
+
+model Run {
+  id            String    @id @default(cuid())
+  suiteId       String
+  versionTag    String?
+  status        String    @default("pending")
+  scoringMethod String    @default("rule")
+  systemPromptOverride String?
+  total         Int       @default(0)
+  completed     Int       @default(0)
+  passed        Int       @default(0)
+  avgScore      Float     @default(0)
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  suite   Suite    @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  results Result[]
+}
+
+model Result {
+  id           String   @id @default(cuid())
+  runId        String
+  promptId     String
+  promptText   String
+  expectedText String?
+  output       String?
+  score        Float    @default(0)
+  passed       Boolean  @default(false)
+  status       String   @default("pending")
+  ruleDetails  String?
+  judgeReason  String?
+  latencyMs    Int?
+  retries      Int      @default(0)
+  errorMsg     String?
+  createdAt    DateTime @default(now())
+
+  run    Run    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  prompt Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+}
